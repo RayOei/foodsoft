@@ -63,6 +63,8 @@ Rails.application.routes.draw do
       get :archive, on: :collection
     end
 
+    resources :self_service, only: [:index]
+
     resources :group_order_articles
 
     resources :order_comments, only: %i[new create]
@@ -157,6 +159,8 @@ Rails.application.routes.draw do
 
     namespace :finance do
       root to: 'base#index'
+      get :report, to: 'base#new_report'
+      post :report, to: 'base#create_report'
 
       resources :order, controller: 'balancing', path: 'balancing' do
         member do
@@ -178,6 +182,10 @@ Rails.application.routes.draw do
       end
 
       resources :invoices do
+        collection do
+          post :pay
+        end
+        get :attachment
         get :form_on_supplier_id_change, on: :collection
         get :unpaid, on: :collection
         delete 'delete_attachment/:attachment_id', to: 'invoices#delete_attachment', as: 'delete_attachment', on: :member
@@ -229,6 +237,13 @@ Rails.application.routes.draw do
         resources :bank_transactions, as: :transactions
       end
 
+      resources :bank_gateways do
+        member do
+          get :callback
+          get :import
+        end
+      end
+
       resources :bank_transactions, only: %i[index show]
     end
 
@@ -251,6 +266,7 @@ Rails.application.routes.draw do
       resources :supplier_categories
 
       resources :users do
+        delete 'delete_attachment/:attachment_id', to: 'users#delete_attachment', as: 'delete_attachment', on: :member
         post :restore, on: :member
         post :sudo, on: :member
       end
@@ -293,10 +309,30 @@ Rails.application.routes.draw do
         resources :order_articles, only: %i[index show]
         resources :group_order_articles
         resources :article_categories, only: %i[index show]
+      end
+
+      namespace :v2 do
+        resource :config, only: [:show]
+        resource :navigation, only: [:show]
+
+        namespace :user do
+          root to: 'users#show'
+          get :financial_overview, to: 'ordergroup#financial_overview'
+          resources :financial_transactions, only: %i[index show create]
+          resources :group_order_articles
+        end
 
         resources :shared_suppliers, param: :uuid, only: [] do
           resources :articles, only: [:index]
         end
+
+        resources :financial_transaction_classes, only: %i[index show]
+        resources :financial_transaction_types, only: %i[index show]
+        resources :financial_transactions, only: %i[index show]
+        resources :orders, only: %i[index show]
+        resources :order_articles, only: %i[index show]
+        resources :group_order_articles
+        resources :article_categories, only: %i[index show]
       end
     end
 

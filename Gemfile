@@ -64,6 +64,9 @@ gem 'ruby-filemagic'
 gem 'spreadsheet'
 gem 'terser', '~> 1.1'
 
+# Only needed for building assets and swagger docs in docker build
+gem 'activerecord-nulldb-adapter'
+
 # we use a fork with Ruby 3 support of acts_as_versioned, and need to include it in this Gemfile
 gem 'acts_as_versioned', git: 'https://github.com/assembla/acts_as_versioned.git'
 gem 'foodsoft_discourse', path: 'plugins/discourse'
@@ -79,6 +82,8 @@ gem 'foodsoft_wiki', path: 'plugins/wiki'
 # gem 'foodsoft_printer', path: 'plugins/printer'
 # gem 'foodsoft_uservoice', path: 'plugins/uservoice'
 # gem 'foodsoft_mollie', path: 'plugins/mollie'
+# gem 'foodsoft_pickup_api', path: 'plugins/pickup_api'
+# gem 'foodsoft_services', path: 'plugins/services'
 
 group :development do
   gem 'listen'
@@ -116,12 +121,14 @@ group :development, :test do
 end
 
 group :test do
-  gem 'apparition' # Capybara javascript driver
   gem 'capybara'
   gem 'connection_pool'
+  gem 'cuprite' # Capybara javascript driver
   gem 'database_cleaner'
   gem 'factory_bot_rails'
   gem 'faker'
+  # text extraction for the pdf document specs, see spec/support/pdf_matchers.rb
+  gem 'pdf-reader'
   gem 'rspec-rails'
   # need to include rspec components before i18n-spec or rake fails in test environment
   gem 'i18n-spec'

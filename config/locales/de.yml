@@ -62,6 +62,7 @@ de:
         price_unit: Preiseinheit
         minimum_order_quantity: Mindestbestellmenge
       bank_account:
+        import_start_date: Startdatum für Importe
         balance: Kontostand
         bank_gateway: Bankgateway
         description: Beschreibung
@@ -243,6 +244,7 @@ de:
         user_list: Verantwortliche
         workgroup: Arbeitsgruppe
       user:
+        attachment: Anhang
         email: E-Mail
         first_name: Vorname
         iban: IBAN
@@ -272,6 +274,8 @@ de:
     errors:
       has_many_left: ist noch mit einem/r %{collection} verknüpft!
       models:
+        bank_account:
+          invalid_start_date: muss ein gültiges Datum sein, zum Beispiel 2024-01-15
         article_version:
           attributes:
             name:
@@ -334,6 +338,7 @@ de:
         username: Benutzername
     bank_accounts:
       form:
+        hint_import_start_date: Hier beginnt die Bank mit der Lieferung von Transaktionen. Gilt nur, solange aus diesem Konto noch nichts importiert wurde; leer lassen, um die letzten 12 Monate zu verwenden.
         title_edit: Bankkonto bearbeiten
         title_new: Bankkonto anlegen
     bank_gateways:
@@ -425,6 +430,7 @@ de:
       edit:
         title: Benutzer/in bearbeiten
       form:
+        attachment_hint: Es sind nur JPEG, PNG und PDF erlaubt.
         create_ordergroup: Bestellgruppe mit dem selben Namen erstellen und Benutzer_in hinzufügen.
         send_welcome_mail: Eine Willkommen-Nachricht an Benutzer_in senden.
       index:
@@ -521,6 +527,7 @@ de:
       parse_upload:
         no_file: Bitte eine Datei zum hochladen auswählen.
         notice: "%{count} Artikel sind erfolgreich analysiert."
+        articles_without_order_number: "%{count} Artikel hatten keine Bestellnummer und wurden daher ignoriert."
       update_all:
         notice: Alle Artikel und Preise wurden aktualisiert
       update_sel:
@@ -639,6 +646,11 @@ de:
       password: Passwort
       tan: TAN
       username: Benutzername
+  bank_gateway_connector:
+    insecure_gateway_url: Das Bankgateway ist nicht mit https konfiguriert.
+    invalid_gateway_url: Das Bankgateway ist nicht mit einer gültigen URL konfiguriert.
+    invalid_result_url: Das Bankgateway hat einen unbrauchbaren Verweis zurückgegeben.
+    no_location: Das Bankgateway hat keine Weiterleitung zurückgegeben.
   config:
     hints:
       applepear_url: Seite, auf der das Äpfel- und Birnensystem für Aufgaben erklärt wird.
@@ -676,7 +688,6 @@ de:
       tasks_period_days: Anzahl der Tage zwischen Bestellungen (Standard 7 - für eine Woche)
       tasks_upfront_days: Anzahl der Tage, für welche du im Voraus wiederkehrende Aufgaben definieren möchtest
       tax_default: Standard Mehrwertsteuersatz für neue Artikel
-      tolerance_is_costly: Eine möglichst große Menge im Rahmen der Tolerenz bestellen. Wenn dies nicht aktiviert ist, wird im Rahmen der Toleranz nur so viel bestellt, dass damit komplette Einheiten (Boxen) bestellt werden können. Die Option wirkt sich auch auf die Toleranz des Gesamtpreises einer offenen Mitgliederbestellung aus.
       distribution_strategy: Wie bei der Verteilung von Artikeln nach dem Empfangen einer Bestellung vorgegangen werden soll.
       use_apple_points: Wenn das Apfel Punktesystem aktiviert ist, ist es erforderlich, dass Mitglieder Aufgaben erledigen um bestellen zu können.
       use_boxfill: Wenn aktiviert, können Benutzer nahe am Ende der Bestellung diese nur mehr so verändern, dass sich die Gesamtsumme erhöht. Dies hilft beim auffüllen der verbleibenden Kisten. Es muss trotzdem noch das Kistenauffülldatum bei der Bestellung gesetzt werden.
@@ -734,7 +745,6 @@ de:
       tasks_upfront_days: Im Voraus
       tax_default: Mehrwertsteuer
       time_zone: Zeitzone
-      tolerance_is_costly: Bestelltoleranz maximal ausnutzen, um möglichst große Mengen zu bestellen
       distribution_strategy: Verteilungs-Strategie
       distribution_strategy_options:
         first_order_first_serve: Zuerst an die verteilen, die zuerst bestellt haben
@@ -799,6 +809,22 @@ de:
     update:
       notice: Lieferung wurde aktualisiert.
   documents:
+    finance_report:
+      balance_new: Neu
+      balance_old: Alt
+      bank_account: Bankkonto %{name}
+      bank_accounts: Bankkonten
+      carry_over: Übertrag
+      expense: Ausgang
+      filename: Finanzbericht %{begin}-%{end}
+      financial_transactions: 'Kontotransaktionen: %{name}'
+      general: Allgemein
+      group_transactions: Kontotransaktionen der Bestellgruppen
+      income: Eingang
+      invoices: Rechnungen
+      period: 'Zeitraum: %{begin} bis %{end}'
+      sum: Summe
+      title: Finanzbericht
     order_by_articles:
       filename: Bestellung %{name}-%{date} - Artikelsortierung
       title: 'Artikelsortierung der Bestellung: %{name}, beendet am %{date}'
@@ -923,6 +949,10 @@ de:
         reload: Zusammenfassung neu laden
         with_extra_charge: 'mit Aufschlag:'
         without_extra_charge: 'ohne Aufschlag:'
+    base:
+      report_form:
+        submit: Erstellen
+        title: Bericht erstellen
     bank_accounts:
       assign_unlinked_transactions:
         notice: 'Es wurden %{count} Transaktionen zugeordnet.'
@@ -933,10 +963,19 @@ de:
         title: Banktransaktionen für %{name} importieren
       index:
         title: Bankkonten
+    bank_gateways:
+      callback:
+        error:
+          expired: Dieser Zahlungslink ist abgelaufen.
+          invalid: Dieser Zahlungslink ist ungültig.
+          unknown: Dieser Zahlungslink ist nicht bekannt.
+          used: Dieser Zahlungslink wurde bereits verwendet.
+        notice: 'Es wurden %{count} neue Transaktionen importiert.'
     bank_transactions:
       index:
         assign_unlinked_transactions: Transaktionen zuordenen
         import_transactions: Importieren
+        import_transactions_reconfigured: Neu konfigurieren und importieren
         title: Banktransaktionen für %{name} (%{balance})
       show:
         add_financial_link: Finanzlink hinzufügen
@@ -1026,6 +1065,7 @@ de:
       transactions_search:
         show_hidden: Versteckte anzeigen
     index:
+      create_report: Bericht erstellen
       amount_fc: Betrag(FC)
       end: Ende
       everything_cleared: Super, alles schon abgerechnet...
@@ -1035,6 +1075,12 @@ de:
       title: Finanzbereich
       unpaid_invoices: Unbezahlte Rechnungen
     invoices:
+      controller:
+        pay:
+          multiple_bank_gateways: Die ausgewählten Rechnungen gehören zu mehr als einem Bankgateway, bitte zahle sie getrennt.
+          no_gateway_for_invoices: Keine der ausgewählten Rechnungen kann über ein Bankgateway bezahlt werden.
+          no_invoices: Bitte wähle mindestens eine Rechnung aus.
+          payment_pending: Eine Zahlung für die ausgewählten Rechnungen ist bereits auf dem Weg zur Bank.
       edit:
         title: Rechnung bearbeiten
       form:
@@ -1050,6 +1096,7 @@ de:
       unpaid:
         invoices_sum: Gesamtsumme
         invoices_text: Verwendungszweck
+        pay: Ausgewählte Rechnungen bezahlen
         title: Unbezahlte Rechnungen
     ordergroups:
       index:
@@ -1090,10 +1137,24 @@ de:
       workgroup:
         edit: Gruppe bearbeiten
         show_tasks: Alle Aufgaben zeigen
+  foodsoft_file:
+    invalid_unit: '"%{unit}" ist keine gültige Einheit (Artikel %{article})'
   group_order_articles:
     form:
       amount_change_for: Mengenänderung für %{article}
       result_hint: 'Einheit: %{unit}'
+  self_service:
+    index:
+      title: Selbstbedienung
+      pickup: Abholung
+      transactions: Transaktionen
+    pickup:
+      availability: Verfügbarkeit
+      fetched: Abgeholt
+    transactions:
+      date: Datum
+      amount: Betrag
+      transaction_text: Buchungstext
   group_orders:
     archive:
       desc: Siehe hier alle %{link}.
@@ -1123,6 +1184,7 @@ de:
       units: Gebinde
       units_full: Volle Gebinde
       units_total: Gesamt-Einheiten
+      hide_article_info: Fortfahren
     index:
       closed_orders:
         more: mehr...
@@ -1296,6 +1358,7 @@ de:
     footer:
       revision: Revision %{revision}
     header:
+      demo_mode: Demo-Modus!
       help: Hilfe
       logout: Abmelden
       ordergroup: Meine Bestellgruppe
@@ -1353,6 +1416,13 @@ de:
 
 
         Viele Grüße von %{foodcoop}
+    failure_in_unattended_bank_import:
+      subject: 'bankgateway "%{bankgateway}" import hat fehlgeschlagen!'
+      text: |
+        Liebe(r) %{user},
+
+        du bist als Benutzer des Headless Jobs des Bankgateways "%{bankgateway}" eingetragen und
+        dieser Job ist fehlgeschlagen.
     not_enough_users_assigned:
       subject: '"%{task}" braucht noch Leute!'
       text: |
@@ -1468,6 +1538,7 @@ de:
     order_article:
       error_price: muss angegeben sein und einen aktuellen Preis haben
     user:
+      invalid_mime: hat einen ungültigen MIME-Typ (%{mime})
       no_ordergroup: keine Bestellgruppe
     group_order_article:
       order_closed: Bestellung ist geschlossen und kann nicht geändert werden
@@ -1502,6 +1573,7 @@ de:
       archive: Meine Bestellungen
       manage: Bestellverwaltung
       ordering: Bestellen!
+      self_service: Selbstbedienung
       pickups: Abholtage
       title: Bestellungen
     tasks: Aufgaben
@@ -1679,6 +1751,13 @@ de:
     articles_by:
       price: Gesamtpreis
       price_sum: Summe
+      ordered_in_total: Gesamt bestellt
+      received_in_total: Gesamt geliefert
+      received_negative_diff: Zuwenig geliefert
+      received_positive_diff: Zuviel geliefert
+      fetched_negative_diff: Weniger abgeholt als bestellt
+      fetched_positive_diff: Mehr abgeholt als bestellt
+      corrections_details_header: Bisherige Korrekturen im Detail
     group:
       access: Zugriff auf
       activated: aktiviert

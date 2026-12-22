@@ -1,6 +1,10 @@
 = render layout: 'layouts/header' do
   .logo
     = t('layouts.logo').html_safe
+  -if FoodsoftConfig[:display_demo_warning]
+    %span.demo-mode
+      %i.glyphicon.glyphicon-warning-sign
+      = t ".demo_mode"
   %ul.nav.nav-pills.pull-right
     %li.dropdown
       %a.dropdown-toggle(data-toggle="dropdown" href="#")
@@ -28,7 +32,7 @@
       .navbar-collapse.collapse
         = render_navigation expand_all: true, renderer: :bootstrap3
 
-  #main.container-fluid
+  #main.container-fluid.overflow-auto
     .row
       - if content_for?(:sidebar)
         .col-md-3

@@ -31,8 +31,8 @@ module Concerns::CollectionScope
     s
   end
 
-  def render_collection(scope)
-    render json: scope, meta: collection_meta(scope)
+  def render_collection(scope, params = {})
+    render(json: scope, meta: collection_meta(scope), **params)
   end
 
   def collection_meta(scope, extra = {})
@@ -41,7 +41,7 @@ module Concerns::CollectionScope
     {
       page: params[:page].to_i,
       per_page: per_page,
-      total_pages: (scope.total_count / [1, per_page].max).ceil,
+      total_pages: (scope.total_count.to_f / [1, per_page].max).ceil,
       total_count: scope.total_count
     }.merge(extra)
   end

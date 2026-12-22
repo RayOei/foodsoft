@@ -123,7 +123,7 @@
               %span.unused= number_with_precision(@ordering_data[:order_articles][order_article.id][:quantity] - @ordering_data[:order_articles][order_article.id][:used_quantity], precision: 3, strip_insignificant_zeros: true)
             %td.quantity.group-order-input{class: ('stock-order' if @order.stockit?)}
               .row
-                .col-xs-4.input-group.input-group-sm
+                .col-xs-12.input-group.input-group-sm.d-flex
                   %span.input-group-btn.numeric-step
                     %button.btn.btn-default.btn-ordering.decrease{type: "button"}
                       %i.glyphicon.glyphicon-minus
@@ -141,8 +141,8 @@
             %td.tolerance.group-order-input{style: ('display:none' if @order.stockit?)}
               - if (order_article.article_version.uses_tolerance?)
                 .row
-                  .col-xs-4.input-group.input-group-sm
-                    %span.input-group-btn
+                  .col-xs-12.input-group.input-group-sm.d-flex
+                    %span.input-group-btn.numeric-step
                       %button.btn.btn-default.btn-ordering.decrease{type: "button"}
                         %i.glyphicon.glyphicon-minus
                       %button.btn.btn-default.btn-ordering.increase{type: "button"}
@@ -152,16 +152,24 @@
             %td.text-nowrap{id: "td_price_#{order_article.id}", style: "text-align:right; padding-right:10px; width:4em"}
               %span{id: "price_#{order_article.id}_display", data: {price: @ordering_data[:order_articles][order_article.id][:total_price]}}= number_to_currency(@ordering_data[:order_articles][order_article.id][:total_price])
               .article-info
+                .close-btn.btn.btn-link
+                  = t('.hide_article_info') + ' >>'
                 .article-name= order_article.article_version.name
                 .pull-right
                   = t('.units_full') + ':'
-                  %span{id: "units_#{order_article.id}"}= order_article.article_version.convert_quantity(order_article.units_to_order, order_article.article_version.supplier_order_unit, order_article.article_version.group_order_unit)
+                  %span{id: "units_#{order_article.id}"}
+                    %span.quantity= order_article.units_to_order
+                    %span.unit= format_unit(:supplier_order_unit, order_article.article_version, prepend_multiplier_symbol_for_non_si_units: true)
                   %br/
                   = t('.units_total') + ':'
-                  %span{id: "q_total_#{order_article.id}"}= @ordering_data[:order_articles][order_article.id][:quantity] + @ordering_data[:order_articles][order_article.id][:others_quantity]
+                  %span{id: "q_total_#{order_article.id}"}
+                    %span.quantity= @ordering_data[:order_articles][order_article.id][:quantity] + @ordering_data[:order_articles][order_article.id][:others_quantity]
+                    %span.unit= format_unit_with_ratios(:group_order_unit, order_article.article_version, :group_order_unit, prepend_multiplier_symbol_for_non_si_units: true)
                   %br/
                   = t('.total_tolerance') + ':'
-                  %span{id: "t_total_#{order_article.id}"}= @ordering_data[:order_articles][order_article.id][:tolerance] + @ordering_data[:order_articles][order_article.id][:others_tolerance]
+                  %span{id: "t_total_#{order_article.id}"}
+                    %span.quantity= @ordering_data[:order_articles][order_article.id][:tolerance] + @ordering_data[:order_articles][order_article.id][:others_tolerance]
+                    %span.unit= format_unit_with_ratios(:group_order_unit, order_article.article_version, :group_order_unit, prepend_multiplier_symbol_for_non_si_units: true)
                   %br/
                 .pull-left
                   #{heading_helper Article, :manufacturer}: #{order_article.article_version.manufacturer}
@@ -170,12 +178,13 @@
                   - if @order.stockit?
                     #{order_article.article_version.article.quantity_available}
                   - elsif order_article.article_version.uses_tolerance?
-                    #{format_supplier_order_unit_with_ratios(order_article.article_version)}
+                    #{format_unit_with_ratios(:supplier_order_unit, order_article.article_version)}
                   - else
                     #{format_group_order_unit_with_ratios(order_article.article_version)}
 
                   %br/
-                  #{heading_helper Article, :note}: #{order_article.article_version.note}
+                  %span.text-wrap
+                    #{heading_helper Article, :note}: #{order_article.article_version.note}
                   %br/
   #order-footer
     #info-box

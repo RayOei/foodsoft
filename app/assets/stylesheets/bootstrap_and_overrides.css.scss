@@ -74,6 +74,16 @@ $nonessentialDim: 35%;
   }
 }
 
+.demo-mode {
+  display: inline-block;
+  margin-left: 50px;
+  padding: 8px;
+  background-color: $articleCustomUnitWarning;
+  color: #000;
+  white-space: nowrap;
+  font-size: 30px;
+}
+
 
 section {
   padding-bottom: 30px;
@@ -230,14 +240,6 @@ table {
   width: 200px;
 }
 
-/* Hide the orders article info for small screens
-   to prevent the "save order" button to disappear */
-@media only screen and (max-width: 950px) {
-  tr.order-article:hover .article-info {
-    display: none;
-  }
-}
-
 #order-footer {
   width: 100%;
   right: 0;
@@ -252,10 +254,11 @@ table {
   left: 30px;
 
   .article-name {
-    text-align: center;
     margin: 2px 0;
     margin-bottom: 5px;
-    width: 100%;
+    width: 75%;
+    text-overflow: ellipsis;
+    overflow: hidden;
     font-weight: bold;
   }
   .pull-right {
@@ -268,10 +271,40 @@ table {
 
 tr.order-article .article-info {
   display: none;
+
+  .close-btn {
+    display: none;
+    position: absolute;
+    right: 10px;
+    padding: 0;
+  }
 }
 
-tr.order-article:hover .article-info {
-  display: block;
+@media (pointer: coarse) {
+  tr.order-article:focus-within .article-info {
+    display: block;
+
+    .close-btn {
+      display: block;
+    }
+  }
+}
+
+@media (pointer: fine) {
+  tr.order-article:hover .article-info {
+    display: block;
+  }
+}
+
+@media only screen and (max-width: 950px) {
+  .article-info {
+    box-shadow: 10px 11px 5px 0px rgba(104,153,70,0.15);
+    margin-bottom: 5px;
+    border: 1px solid rgb(104,153,70);
+    padding: 2px;
+    max-width: 90vw;
+    overflow: auto;
+  }
 }
 
 tr.order-article {
@@ -388,6 +421,16 @@ td.symbol, th.symbol {
   input[type=number] {
     -moz-appearance: textfield;
   }
+}
+
+input[type=number].appear-as-textfield {
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  -moz-appearance: textfield;
 }
 
 
@@ -526,16 +569,6 @@ i.package.icon-only {
 // get rid of extra space on bottom of dialog with form
 .modal form {
   margin: 0;
-}
-
-// bootstrap 2 doesn't support differnt modal sizes -> let's provide our own modal-xl:
-.modal.modal-xl {
-  width: 80vw;
-  max-width: 650px;
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
 }
 
 // allow to have indicator text instead of input with same markup
@@ -689,6 +722,10 @@ td.mr-1 > *:last-child {
   text-decoration: none;
 }
 
+.text-wrap {
+  white-space: normal;
+}
+
 .flex-1 {
   flex: 1;
 }
@@ -708,6 +745,10 @@ td.mr-1 > *:last-child {
 
 .gap-8 {
   gap: 2rem;
+}
+
+.overflow-auto {
+  overflow: auto;
 }
 
 .overflow-hidden {
@@ -739,6 +780,10 @@ td.mr-1 > *:last-child {
   display: block;
 }
 
+.numeric-step {
+  min-width: 50px;
+}
+
 
 .form-group .select2-container {
   width: 200px;
@@ -757,3 +802,4 @@ td.mr-1 > *:last-child {
     overflow-x: hidden;
     overflow-y: hidden;
 }
+

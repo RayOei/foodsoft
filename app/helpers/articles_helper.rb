@@ -60,8 +60,8 @@ module ArticlesHelper
 
   private
 
-  def format_unit_with_ratios(unit_property, article_version, reference_unit = :group_order_unit)
-    base = format_unit(unit_property, article_version)
+  def format_unit_with_ratios(unit_property, article_version, reference_unit = :group_order_unit, prepend_multiplier_symbol_for_non_si_units: false)
+    base = format_unit(unit_property, article_version, prepend_multiplier_symbol_for_non_si_units: prepend_multiplier_symbol_for_non_si_units)
 
     factorized_unit_str = get_factorized_unit_str(article_version, unit_property, reference_unit) unless reference_unit.nil?
     return base if factorized_unit_str.nil?
@@ -69,11 +69,12 @@ module ArticlesHelper
     "#{base} (#{factorized_unit_str})"
   end
 
-  def format_unit(unit_property, article)
+  def format_unit(unit_property, article, prepend_multiplier_symbol_for_non_si_units: false)
     unit_code = article.send(unit_property)
-    return article.unit if unit_code.nil?
+    prefix = prepend_multiplier_symbol_for_non_si_units && !ArticleUnitsLib.unit_is_si_convertible(unit_code) ? ' × ' : ''
+    return prefix + article.unit if unit_code.nil?
 
-    ArticleUnitsLib.human_readable_unit(unit_code)
+    prefix + ArticleUnitsLib.human_readable_unit(unit_code)
   end
 
   def get_factorized_unit_str(article_version, unit_property, reference_unit)
@@ -86,11 +87,11 @@ module ArticlesHelper
       code: reference_unit_code
     }]
 
-    first_si_conversible_unit_after_reference_unit = get_first_si_conversible_unit(article_version, reference_unit_code) unless ArticleUnitsLib.unit_is_si_convertible(reference_unit_code)
-    unless first_si_conversible_unit_after_reference_unit.nil?
+    content_unit = get_content_unit(article_version, unit_code, reference_unit_code) unless ArticleUnitsLib.unit_is_si_convertible(reference_unit_code)
+    unless content_unit.nil?
       factors << {
-        quantity: article_version.convert_quantity(1, reference_unit_code, first_si_conversible_unit_after_reference_unit),
-        code: first_si_conversible_unit_after_reference_unit
+        quantity: article_version.convert_quantity(1, reference_unit_code, content_unit),
+        code: content_unit
       }
     end
 
@@ -99,13 +100,26 @@ module ArticlesHelper
     format_unit_factors(factors)
   end
 
-  def get_first_si_conversible_unit(article_version, after_unit)
+  # First SI conversible unit after the reference unit or - if there is none - the last unit (e.g. the pieces in a package)
+  def get_content_unit(article_version, formatted_unit, reference_unit)
+    units = get_units_after(article_version, reference_unit)
+    first_si_conversible_unit = units.find { |unit| ArticleUnitsLib.unit_is_si_convertible(unit) }
+    return first_si_conversible_unit unless first_si_conversible_unit.nil?
+
+    last_unit = units.last
+    return nil if last_unit.nil? || last_unit == formatted_unit
+
+    # "Package (1 × Piece)" wouldn't add any information
+    last_unit unless article_version.convert_quantity(1, reference_unit, last_unit).round(2) == 1
+  end
+
+  def get_units_after(article_version, after_unit)
     relevant_units = [article_version.supplier_order_unit] + article_version.article_unit_ratios.map(&:unit)
 
     unit_index = relevant_units.find_index { |unit| unit == after_unit }
-    return nil if unit_index.nil?
+    return [] if unit_index.nil?
 
-    relevant_units[unit_index + 1..].find { |unit| ArticleUnitsLib.unit_is_si_convertible(unit) }
+    relevant_units[unit_index + 1..]
   end
 
   def format_unit_factors(factors)
@@ -128,7 +142,6 @@ module ArticlesHelper
     unit_data = ArticleUnitsLib.units.to_h[factor[:code]]
     is_si_conversible = ArticleUnitsLib.unit_is_si_convertible(factor[:code])
     unit_label = is_si_conversible ? unit_data[:symbol] : unit_data[:name]
-    return unit_label if factor[:quantity] == 1
 
     multiplier_str = '×' unless is_si_conversible
 

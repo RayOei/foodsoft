@@ -6,6 +6,9 @@ class Mailer < ActionMailer::Base
   helper :application
   include ApplicationHelper
 
+  helper :articles
+  include ArticlesHelper
+
   layout 'email' # Use views/layouts/email.txt.erb
 
   default from: "#{I18n.t('layouts.foodsoft')} <#{FoodsoftConfig[:email_sender]}>",
@@ -97,6 +100,14 @@ class Mailer < ActionMailer::Base
 
     mail to: user,
          subject: I18n.t('mailer.negative_balance.subject')
+  end
+
+  def failure_in_unattended_bank_import(bankgateway)
+    @bankgateway = bankgateway
+    @user = bankgateway.unattended_user
+
+    mail to: @user,
+         subject: I18n.t('mailer.failure_in_unattended_bank_import.subject', bankgateway: bankgateway.name)
   end
 
   def not_enough_users_assigned(task, user)
