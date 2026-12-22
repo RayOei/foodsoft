@@ -44,7 +44,7 @@ gem 'simple_navigation_bootstrap'
 gem 'sprockets', '< 4'
 gem 'whenever', require: false # For defining cronjobs, see config/schedule.rb
 # At time of development 01-06-2022 mmddyyyy necessary fix for config_helper.rb form builder was not in rubygems so we pull from github, see: https://github.com/gregschmit/recurring_select/pull/152
-gem 'concurrent-ruby', '1.3.4'
+gem 'concurrent-ruby', '1.3.7'
 gem 'csv'
 gem 'exception_notification'
 gem 'gaffe'
@@ -83,7 +83,7 @@ gem 'foodsoft_wiki', path: 'plugins/wiki'
 group :development do
   gem 'listen'
   gem 'mailcatcher'
-  gem 'sqlite3', '~> 2.7'
+  gem 'sqlite3', '~> 2.10'
   gem 'web-console'
 
   # Better error output
